@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Broadcasting WA</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+      color: #fff;
+      overflow-x: hidden;
+    }
+    /* Bintang background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: url('https://www.transparenttextures.com/patterns/stardust.png');
+      opacity: 0.3;
+      z-index: -1;
+    }
+    header {
+      padding: 20px;
+      text-align: center;
+      background: rgba(0,0,0,0.4);
+      font-size: 22px;
+      font-weight: bold;
+      color: #00e5ff;
+    }
+    /* Sidebar */
+    .sidebar {
+      height: 100%;
+      width: 0;
+      position: fixed;
+      top: 0; left: 0;
+      background-color: rgba(15,15,30,0.95);
+      overflow-x: hidden;
+      transition: 0.5s;
+      padding-top: 60px;
+      z-index: 2;
+    }
+    .sidebar a {
+      padding: 10px 20px;
+      text-decoration: none;
+      font-size: 18px;
+      color: #fff;
+      display: block;
+      transition: 0.3s;
+    }
+    .sidebar a:hover {
+      background: #3f0071;
+      color: #00e5ff;
+    }
+    .openbtn {
+      font-size: 28px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: #00e5ff;
+      padding: 15px;
+      position: fixed;
+      top: 10px; left: 10px;
+      z-index: 3;
+    }
+    .content {
+      padding: 20px;
+    }
+    section {
+      display: none;
+      animation: fadeIn 0.5s;
+    }
+    section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+    /* Pairing box */
+    .pairing-box {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .pairing-box input {
+      width: 40px;
+      height: 50px;
+      text-align: center;
+      font-size: 22px;
+      border-radius: 8px;
+      border: none;
+      background: #111;
+      color: #0ff;
+      box-shadow: 0 0 10px #0ff;
+    }
+    input, textarea, button {
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      width: 100%;
+      max-width: 400px;
+      background: #111;
+      color: #fff;
+      font-size: 16px;
+      box-shadow: 0 0 8px rgba(0,229,255,0.5);
+    }
+    button {
+      cursor: pointer;
+      background: #3f0071;
+      color: #00e5ff;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #00e5ff;
+      color: #000;
+    }
+    ul {list-style: none; padding: 0;}
+    ul li {
+      background: rgba(255,255,255,0.05);
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <button class="openbtn" onclick="openNav()">☰</button>
+  <div id="mySidebar" class="sidebar">
+    <a href="#" onclick="showSection('home')">🏠 Home</a>
+    <a href="#" onclick="showSection('pairing')">🔗 Menyambung ke WhatsApp</a>
+    <a href="#" onclick="showSection('broadcast')">📢 Broadcasting</a>
+    <a href="#" onclick="showSection('numbers')">📱 Nomornya</a>
+    <a href="#" onclick="showSection('users')">👤 Tambah Pengguna (Admin)</a>
+  </div>
+
+  <header>🌌 Broadcasting WhatsApp 🌌</header>
+
+  <div class="content">
+    <section id="home" class="active">
+      <h2>Selamat datang 🚀</h2>
+      <p>Pilih menu di kiri atas.</p>
+    </section>
+
+    <section id="pairing">
+      <h2>Menyambung ke WhatsApp</h2>
+      <input type="text" id="waNumber" placeholder="628xxxxxx">
+      <p>Kode pairing (6 digit):</p>
+      <div class="pairing-box">
+        <input maxlength="1"><input maxlength="1"><input maxlength="1">
+        <input maxlength="1"><input maxlength="1"><input maxlength="1">
+      </div>
+      <button onclick="connectWA()">Hubungkan</button>
+    </section>
+
+    <section id="broadcast">
+      <h2>Broadcast Pesan</h2>
+      <textarea id="bcText" placeholder="Tulis pesan..."></textarea>
+      <input type="number" id="delay" placeholder="Delay (detik)">
+      <button onclick="startBroadcast()">Mulai Broadcast</button>
+      <h3>Nomor tidak terdaftar:</h3>
+      <ul id="invalidNumbers"></ul>
+    </section>
+
+    <section id="numbers">
+      <h2>Kelola Nomor</h2>
+      <input type="text" id="newNumber" placeholder="Tambah nomor baru">
+      <button onclick="addNumber()">Tambah Nomor</button>
+      <h3>Daftar Nomor:</h3>
+      <ul id="numberList"></ul>
+    </section>
+
+    <section id="users">
+      <h2>Tambah Pengguna Baru</h2>
+      <input type="text" id="newUser" placeholder="Username">
+      <input type="password" id="newPass" placeholder="Password">
+      <button onclick="addUser()">Tambah Pengguna</button>
+      <h3>Daftar Pengguna:</h3>
+      <ul id="userList"></ul>
+    </section>
+  </div>
+
+  <script>
+    function openNav(){document.getElementById("mySidebar").style.width="250px";}
+    function closeNav(){document.getElementById("mySidebar").style.width="0";}
+    function showSection(id){
+      document.querySelectorAll("section").forEach(sec=>sec.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      closeNav();
+    }
+
+    async function connectWA(){
+      const num=document.getElementById("waNumber").value;
+      const pairing=[...document.querySelectorAll('.pairing-box input')].map(i=>i.value).join('');
+      const res=await fetch("/connect-wa",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({number:num,pairing})});
+      alert(await res.text());
+    }
+    async function startBroadcast(){
+      const text=document.getElementById("bcText").value;
+      const delay=document.getElementById("delay").value;
+      const res=await fetch("/broadcast",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,delay})});
+      alert(await res.text());
+    }
+    async function addNumber(){
+      const num=document.getElementById("newNumber").value;
+      await fetch("/number",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({number:num})});
+      loadNumbers();
+    }
+    async function addUser(){
+      const u=document.getElementById("newUser").value;
+      const p=document.getElementById("newPass").value;
+      await fetch("/user",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:u,password:p})});
+      loadUsers();
+    }
+    async function loadNumbers(){
+      const res=await fetch("/numbers");const data=await res.json();
+      document.getElementById("numberList").innerHTML=data.map(n=>"<li>"+n+"</li>").join("");
+    }
+    async function loadUsers(){
+      const res=await fetch("/users");const data=await res.json();
+      document.getElementById("userList").innerHTML=data.map(u=>"<li>"+u.username+"</li>").join("");
+    }
+    loadNumbers();loadUsers();
+  </script>
+</body>
+</html>
